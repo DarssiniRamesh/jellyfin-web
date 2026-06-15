@@ -160,11 +160,6 @@ const MoreCommandsButton: FC<MoreCommandsButtonProps> = ({
                 })
                 .then(async function (result) {
                     if (result.command === 'playallfromhere') {
-                        console.log('handleItemClick', {
-                            item,
-                            items: items || [],
-                            serverId: item?.ServerId
-                        });
                         playAllFromHere({
                             item: item,
                             items: items || [],
