@@ -149,8 +149,9 @@ class HtmlAudioPlayer {
                 console.error('Failed to add/change gainNode', err);
             });
 
-            // Convert to seconds
-            const seconds = (options.playerStartPositionTicks || 0) / 10000000;
+            // Convert to seconds. Atempo uses a 0-based output timeline, so the resume position in element time is contentSeconds / rate.
+            const atempoRate = Number.parseFloat((val.match(/AudioPlaybackRate=([\d.]+)/) || [])[1]) || 1;
+            const seconds = (options.playerStartPositionTicks || 0) / 10000000 / atempoRate;
             if (seconds) {
                 val += '#t=' + seconds;
             }
@@ -337,7 +338,10 @@ class HtmlAudioPlayer {
                 self._started = true;
                 this.removeAttribute('controls');
 
-                htmlMediaHelper.seekOnPlaybackStart(self, e.target, self._currentPlayOptions.playerStartPositionTicks);
+                // Atempo uses a 0-based output timeline, so the resume position in element time is contentTicks / rate.
+                const atempoRate = Number.parseFloat(((self._currentPlayOptions.url || '').match(/AudioPlaybackRate=([\d.]+)/) || [])[1]) || 1;
+                const startTicks = self._currentPlayOptions.playerStartPositionTicks;
+                htmlMediaHelper.seekOnPlaybackStart(self, e.target, startTicks ? startTicks / atempoRate : startTicks);
             }
             Events.trigger(self, 'playing');
         }
