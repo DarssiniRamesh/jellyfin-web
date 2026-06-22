@@ -53,9 +53,13 @@ class ServerConnections extends ConnectionManager {
             apiClient.getMaxBandwidth = getMaxBandwidth;
             apiClient.normalizeImageOptions = normalizeImageOptions;
 
-            const api = this.getApi(apiClient.serverId());
+            // serverId is not available until the ApiClient has connected/authenticated.
+            // Calling getApi() with a null serverId throws ('item or serverId cannot be null'),
+            // which breaks app startup, so only resolve the Api once we have an id.
+            const serverId = apiClient.serverId();
+            const api = serverId ? this.getApi(serverId) : undefined;
 
-            if ((!this.api && api) || this.localApiClient === apiClient) {
+            if (api && (!this.api || this.localApiClient === apiClient)) {
                 this.api = api;
             }
 
@@ -99,7 +103,9 @@ class ServerConnections extends ConnectionManager {
             this.localApiClient = apiClient;
             window.ApiClient = apiClient;
 
-            const api = this.getApi(apiClient.serverId());
+            // serverId may be null before the client has authenticated; avoid getApi() throwing.
+            const serverId = apiClient.serverId();
+            const api = serverId ? this.getApi(serverId) : undefined;
             if (api) {
                 this.api = api;
             }
